@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowRight,
   Check,
@@ -15,6 +15,12 @@ import {
   UsersRound,
   X,
 } from 'lucide-react';
+
+type TurnstileApi = {
+  render: (container: HTMLElement, options: { sitekey: string; callback: (token: string) => void; 'error-callback'?: () => void; 'expired-callback'?: () => void }) => string;
+  remove?: (widgetId: string) => void;
+};
+declare global { interface Window { turnstile?: TurnstileApi; } }
 
 const phone = '+1 917-764-5593';
 const email = 'info@cosmittohealthcare.com';
@@ -107,6 +113,43 @@ function AlliedHealth() { return <PageShell><InnerHero eyebrow="Allied health" t
 function Employers() { return <PageShell><InnerHero eyebrow="For employers" title="Reliable clinical staffing support for healthcare organizations nationwide." copy="Whether you need core coverage, a difficult requisition filled or additional support on short notice, Cosmitto is ready to understand the requirement." /><section className="section employer-section"><div className="container employer-grid"><div className="employer-info"><Eyebrow>Where we can help</Eyebrow><h2>Staffing support that meets the moment.</h2><p>We work with healthcare decision-makers across nursing, HR, talent acquisition and clinical operations.</p><div className="employer-needs">{['Core coverage', 'Hard-to-fill requisitions', 'Supplemental staffing', 'Last-minute requirements', 'Per diem staffing', 'Travel, locum & contract'].map((x) => <span key={x}><Check size={15} />{x}</span>)}</div><div className="audience"><small>For</small><p>Chief Nursing Officers · Directors of Nursing · Clinical Directors · HR & Talent Acquisition · Medical Staff Services · Rehabilitation & Perioperative leadership</p></div></div><RequestForm /></div></section></PageShell>; }
 
 
+function TurnstileField() {
+  const id = useId();
+  const [token, setToken] = useState('');
+  useEffect(() => {
+    let widgetId: string | undefined;
+    let cancelled = false;
+    const renderWidget = () => {
+      const container = document.getElementById(`turnstile-${id}`);
+      if (cancelled || !container || !window.turnstile) return;
+      widgetId = window.turnstile.render(container, {
+        sitekey: '0x4AAAAAAHIIay4YuwZhmJh4',
+        callback: setToken,
+        'error-callback': () => setToken(''),
+        'expired-callback': () => setToken(''),
+      });
+    };
+    if (window.turnstile) renderWidget();
+    else {
+      let script = document.querySelector<HTMLScriptElement>('script[data-cosmitto-turnstile]');
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.dataset.cosmittoTurnstile = 'true';
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', renderWidget, { once: true });
+    }
+    return () => {
+      cancelled = true;
+      if (widgetId) window.turnstile?.remove?.(widgetId);
+    };
+  }, [id]);
+  return <div className="turnstile-field"><div id={`turnstile-${id}`} /><input type="hidden" name="cf-turnstile-response" value={token} /></div>;
+}
+
 async function emailForm(e: FormEvent<HTMLFormElement>, kind: 'employer' | 'candidate' | 'contact') {
   e.preventDefault();
   const form = e.currentTarget;
@@ -127,7 +170,7 @@ async function emailForm(e: FormEvent<HTMLFormElement>, kind: 'employer' | 'cand
   }
 }
 
-function RequestForm() { return <form className="form-card" onSubmit={(e) => emailForm(e, "employer")}><input className="form-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div className="form-card-head"><Eyebrow>Request staffing</Eyebrow><h2>Tell us what you need.</h2><p>Share the role, specialty, location, staffing model and expected start date. A member of our team can review the requirement and follow up.</p></div><div className="form-grid"><Field label="Name" required /><Field label="Job Title" /><Field label="Organization" required /><Field label="Work Email" type="email" required /><Field label="Phone" type="tel" required /><Field label="Clinical Staffing Need" required /><Field label="Clinical Specialty" /><Field label="Number of Professionals Needed" type="number" /><Select label="Staffing Model" options={['PRN', 'Per Diem', 'Contract', 'Travel', 'Permanent', 'Temporary', 'Locum']} /><Field label="Required Start Date" type="date" /><Field label="Additional Information" textarea /></div><Button type="submit">Request Staffing Support</Button><small className="form-note">Your staffing request is submitted directly to Cosmitto Healthcare for review.</small></form>; }
+function RequestForm() { return <form className="form-card" onSubmit={(e) => emailForm(e, "employer")}><input className="form-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div className="form-card-head"><Eyebrow>Request staffing</Eyebrow><h2>Tell us what you need.</h2><p>Share the role, specialty, location, staffing model and expected start date. A member of our team can review the requirement and follow up.</p></div><div className="form-grid"><Field label="Name" required /><Field label="Job Title" /><Field label="Organization" required /><Field label="Work Email" type="email" required /><Field label="Phone" type="tel" required /><Field label="Clinical Staffing Need" required /><Field label="Clinical Specialty" /><Field label="Number of Professionals Needed" type="number" /><Select label="Staffing Model" options={['PRN', 'Per Diem', 'Contract', 'Travel', 'Permanent', 'Temporary', 'Locum']} /><Field label="Required Start Date" type="date" /><Field label="Additional Information" textarea /></div><TurnstileField /><Button type="submit">Request Staffing Support</Button><small className="form-note">Your staffing request is submitted directly to Cosmitto Healthcare for review.</small></form>; }
 
 function Candidates() { return <PageShell><InnerHero eyebrow="For candidates" title="Your next healthcare opportunity starts here." copy="Cosmitto connects qualified healthcare professionals with staffing opportunities across the United States. Explore a staffing model that fits where you are now."><Button onClick={() => go('apply')}>Apply Now</Button></InnerHero><section className="section"><div className="container candidate-content"><div><SectionHeading eyebrow="For healthcare professionals" title="A clearer path to your next assignment." copy="Whether you are actively looking or exploring your next move, Cosmitto welcomes credentialed RNs, LVNs, CNAs / Care Aides and Allied Health professionals interested in PRN, per diem, contract, travel, permanent, temporary and locum opportunities." /><Button onClick={() => go('apply')}>Start your application</Button></div><div className="candidate-roles">{['Registered Nurses', 'LVNs', 'CNAs / Care Aides', 'Allied Health Professionals'].map((role, i) => <div key={role}><span>0{i + 1}</span><h3>{role}</h3><ArrowRight size={18} /></div>)}</div></div></section><section className="section candidate-band"><div className="container"><Eyebrow>Staffing models</Eyebrow><h2>Find the flexibility that works for you.</h2><div className="model-chips"><span>PRN</span><span>Per Diem</span><span>Contract</span><span>Travel</span><span>Permanent</span><span>Temporary</span><span>Locum</span></div></div></section></PageShell>; }
 
@@ -156,10 +199,10 @@ function LegalPage({ kind }: { kind: 'privacy' | 'terms' }) {
 
 function Apply() { return <PageShell><InnerHero eyebrow="Apply now" title="Make your next move with Cosmitto." copy="Tell us about your experience and the kind of opportunity you are looking for. Our candidate team will review your application and follow up using the information provided." /><section className="section application-section"><div className="container application-grid"><div className="application-aside"><Eyebrow>Candidate application</Eyebrow><h2>Bring your experience forward.</h2><p>We welcome applications from healthcare professionals interested in opportunities across the United States.</p><div className="check-list"><span><Check size={15} /> Registered Nurses</span><span><Check size={15} /> LVNs</span><span><Check size={15} /> CNAs / Care Aides</span><span><Check size={15} /> Allied Health Professionals</span></div></div><ApplicationForm /></div></section></PageShell>; }
 
-function ApplicationForm() { return <form className="form-card" onSubmit={(e) => emailForm(e, "candidate")}><input className="form-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div className="form-grid"><Field label="First Name" required /><Field label="Last Name" required /><Field label="Email" type="email" required /><Field label="Phone" type="tel" required /><Field label="Profession" required /><Field label="Specialty" /><Field label="Years of Experience" type="number" /><Select label="Preferred Staffing Model" options={['PRN', 'Per Diem', 'Contract', 'Travel', 'Permanent', 'Temporary', 'Locum']} /><Field label="Preferred Work Location" /><label className="field"><span>Resume Upload</span><input name="resume" type="file" accept=".pdf,.doc,.docx" required /><small>PDF, DOC or DOCX files up to 10 MB. Your resume is submitted privately for application review.</small></label><Field label="Additional Information" textarea /></div><Button type="submit">Submit Application</Button><small className="form-note">Your application is submitted directly to Cosmitto Healthcare. Resume files are stored privately for review.</small></form>; }
+function ApplicationForm() { return <form className="form-card" onSubmit={(e) => emailForm(e, "candidate")}><input className="form-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div className="form-grid"><Field label="First Name" required /><Field label="Last Name" required /><Field label="Email" type="email" required /><Field label="Phone" type="tel" required /><Field label="Profession" required /><Field label="Specialty" /><Field label="Years of Experience" type="number" /><Select label="Preferred Staffing Model" options={['PRN', 'Per Diem', 'Contract', 'Travel', 'Permanent', 'Temporary', 'Locum']} /><Field label="Preferred Work Location" /><label className="field"><span>Resume Upload</span><input name="resume" type="file" accept=".pdf,.doc,.docx" required /><small>PDF, DOC or DOCX files up to 10 MB. Your resume is submitted privately for application review.</small></label><Field label="Additional Information" textarea /></div><TurnstileField /><Button type="submit">Submit Application</Button><small className="form-note">Your application is submitted directly to Cosmitto Healthcare. Resume files are stored privately for review.</small></form>; }
 
 function Contact() { return <PageShell><InnerHero eyebrow="Contact Cosmitto" title="Let's talk about your staffing needs." copy="Whether you are planning ahead or responding to an immediate need, we would like to understand how we can support your organization." /><section className="section contact-section"><div className="container contact-grid"><div className="contact-aside"><Eyebrow>Start a conversation</Eyebrow><h2>We're here to help you find the right next step.</h2><a className="contact-number" href={`tel:${phone}`}><Phone size={20} />{phone}</a><p>For staffing requests, use the form and share as much detail as you can. For immediate questions, call our team directly.</p><div className="contact-detail"><MapPin size={18} /><span>Headquarters: San Antonio, TX · Nationwide US coverage</span></div><div className="contact-detail"><ShieldCheck size={18}/><span>Assignment availability is subject to applicable state licensing, credentialing and client requirements.</span></div><a className="contact-email" href={`mailto:${email}`}>{email}</a></div><ContactForm /></div></section></PageShell>; }
-function ContactForm() { return <form className="form-card" onSubmit={(e) => emailForm(e, "contact")}><input className="form-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div className="form-grid"><Field label="Name" required /><Field label="Organization" required /><Field label="Job Title" /><Field label="Email" type="email" required /><Field label="Phone" type="tel" /><Select label="How Can We Help?" options={['Request staffing', 'Discuss candidate opportunities', 'General question']} /><Field label="Message" textarea required /></div><Button type="submit">Contact Cosmitto</Button><small className="form-note">Your message is submitted directly to Cosmitto Healthcare.</small></form>; }
+function ContactForm() { return <form className="form-card" onSubmit={(e) => emailForm(e, "contact")}><input className="form-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /><div className="form-grid"><Field label="Name" required /><Field label="Organization" required /><Field label="Job Title" /><Field label="Email" type="email" required /><Field label="Phone" type="tel" /><Select label="How Can We Help?" options={['Request staffing', 'Discuss candidate opportunities', 'General question']} /><Field label="Message" textarea required /></div><TurnstileField /><Button type="submit">Contact Cosmitto</Button><small className="form-note">Your message is submitted directly to Cosmitto Healthcare.</small></form>; }
 function Field({ label, type = 'text', required = false, textarea = false }: { label: string; type?: string; required?: boolean; textarea?: boolean }) { const name = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); return <label className={`field ${textarea ? 'field-full' : ''}`}><span>{label}{required && <b> *</b>}</span>{textarea ? <textarea name={name} required={required} rows={4} /> : <input name={name} type={type} required={required} />}</label>; }
 function Select({ label, options }: { label: string; options: string[] }) { const name = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); return <label className="field"><span>{label}</span><select name={name} defaultValue=""><option value="" disabled>Select one</option>{options.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={15} /></label>; }
 
