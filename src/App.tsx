@@ -54,7 +54,7 @@ function Header() {
     <div className="header-inner">
       <Logo />
       <nav className={open ? 'nav-open' : ''}>
-        {nav.map((item) => <button key={item} className="nav-link" onClick={() => { go(item); setOpen(false); }}>{routeLabels[item]}</button>)}
+        {nav.map((item) => <button key={item} className="nav-link" aria-current={getRoute() === item ? 'page' : undefined} onClick={() => { go(item); setOpen(false); }}>{routeLabels[item]}</button>)}
         <div className="nav-actions"><Button onClick={() => { go('employers'); setOpen(false); }}>Request Staffing</Button><button className="nav-apply" onClick={() => { go('apply'); setOpen(false); }}>Apply Now</button></div>
       </nav>
       <a className="header-phone" href={`tel:${phone}`}><Phone size={15} /> {phone}</a>
@@ -156,4 +156,45 @@ function ContactForm() { return <form className="form-card" onSubmit={(e) => ema
 function Field({ label, type = 'text', required = false, textarea = false }: { label: string; type?: string; required?: boolean; textarea?: boolean }) { const name = label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); return <label className={`field ${textarea ? 'field-full' : ''}`}><span>{label}{required && <b> *</b>}</span>{textarea ? <textarea name={name} required={required} rows={4} /> : <input name={name} type={type} required={required} />}</label>; }
 function Select({ label, options }: { label: string; options: string[] }) { const name = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); return <label className="field"><span>{label}</span><select name={name} defaultValue=""><option value="" disabled>Select one</option>{options.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={15} /></label>; }
 
-export default function App() { const [route, setRoute] = useState<Route>(getRoute()); useEffect(() => { const update = () => setRoute(getRoute()); window.addEventListener('popstate', update); return () => window.removeEventListener('popstate', update); }, []); const pages: Record<Route, ReactNode> = { home: <Home />, about: <About />, nursing: <Nursing />, 'allied-health': <AlliedHealth />, employers: <Employers />, candidates: <Candidates />, contact: <Contact />, apply: <Apply />, staffing: <Staffing />, privacy: <LegalPage kind="privacy" />, terms: <LegalPage kind="terms" /> }; return pages[route]; }
+export default function App() {
+  const [route, setRoute] = useState<Route>(getRoute());
+  useEffect(() => {
+    const update = () => setRoute(getRoute());
+    window.addEventListener('popstate', update);
+    return () => window.removeEventListener('popstate', update);
+  }, []);
+  useEffect(() => {
+    const titles: Record<Route, string> = {
+      home: 'Cosmitto Healthcare | Nursing & Allied Health Staffing Nationwide',
+      about: 'About Cosmitto Healthcare | Nursing & Allied Health',
+      nursing: 'Nursing Staffing | RNs, LVNs & CNAs | Cosmitto Healthcare',
+      'allied-health': 'Allied Health Staffing | Cosmitto Healthcare',
+      staffing: 'Healthcare Staffing Solutions | PRN, Per Diem, Contract & Permanent',
+      employers: 'Healthcare Employers | Request Nursing & Allied Health Staffing',
+      candidates: 'Healthcare Professionals | Nursing & Allied Health Opportunities',
+      apply: 'Apply Now | Cosmitto Healthcare',
+      contact: 'Contact Cosmitto Healthcare | San Antonio, Texas',
+      privacy: 'Privacy Policy | Cosmitto Healthcare',
+      terms: 'Website Terms | Cosmitto Healthcare',
+    };
+    document.title = titles[route];
+    const descriptions: Record<Route, string> = {
+      home: 'Credentialed RNs, LVNs, CNAs and Allied Health professionals for healthcare organizations nationwide. PRN, per diem, contract, travel, permanent, temporary and locum staffing.',
+      about: 'Learn about Cosmitto Healthcare, a San Antonio-based Nursing & Allied Health staffing partner supporting healthcare organizations nationwide.',
+      nursing: 'Nursing staffing support for RNs, LVNs and CNAs across acute care and specialty environments. Nationwide, subject to licensing and facility requirements.',
+      'allied-health': 'Allied Health staffing support across respiratory therapy, laboratory, imaging, rehabilitation and other clinical disciplines.',
+      staffing: 'Explore PRN, per diem, contract, travel, permanent, temporary and locum Nursing & Allied Health staffing solutions.',
+      employers: 'Request credentialed Nursing & Allied Health staffing support for your healthcare organization.',
+      candidates: 'Explore Nursing & Allied Health staffing opportunities with Cosmitto Healthcare.',
+      apply: 'Submit your interest in Nursing & Allied Health opportunities with Cosmitto Healthcare.',
+      contact: 'Contact Cosmitto Healthcare in San Antonio, Texas about nationwide Nursing & Allied Health staffing.',
+      privacy: 'Cosmitto Healthcare website privacy information.',
+      terms: 'Terms governing use of the Cosmitto Healthcare website.',
+    };
+    let meta = document.querySelector('meta[name="description"]');
+    if (!meta) { meta = document.createElement('meta'); meta.setAttribute('name', 'description'); document.head.appendChild(meta); }
+    meta.setAttribute('content', descriptions[route]);
+  }, [route]);
+  const pages: Record<Route, ReactNode> = { home: <Home />, about: <About />, nursing: <Nursing />, 'allied-health': <AlliedHealth />, employers: <Employers />, candidates: <Candidates />, contact: <Contact />, apply: <Apply />, staffing: <Staffing />, privacy: <LegalPage kind="privacy" />, terms: <LegalPage kind="terms" /> };
+  return pages[route];
+}
