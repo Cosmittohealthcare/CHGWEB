@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  ClipboardCheck,
   Clock3,
   Crosshair,
   FileCheck2,
