@@ -14,11 +14,5 @@
         "info@cosmittohealthcare.com"
       ]
     }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "CANDIDATE_FILES",
-      "bucket_name": "cosmitto-candidate-documents"
-    }
   ]
 }
