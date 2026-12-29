@@ -38,7 +38,8 @@ async function verifyTurnstile(token, secret, ip) {
   const result = await response.json();
   return result.success === true;
 }
-\nfunction safeFileName(name) {
+
+function safeFileName(name) {
   const ext = (name.split(".").pop() || "pdf").toLowerCase();
   return ["pdf","doc","docx"].includes(ext) ? ext : null;
 }
