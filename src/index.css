@@ -282,3 +282,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .nav-link[aria-current="page"] { color:var(--brand-ink); }
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:3px solid rgba(173,143,78,.75);outline-offset:3px; }
 @media (max-width:800px) { .standards-grid { grid-template-columns:1fr; } .standards-grid article { min-height:0; } }
+
+
+/* Form submission and honeypot protection */
+.form-trap { position: absolute !important; left: -10000px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+.form-card button[type="submit"]:disabled { opacity: .65; cursor: wait; }
