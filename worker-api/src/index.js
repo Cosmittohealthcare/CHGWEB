@@ -29,7 +29,16 @@ async function verify(value, signature, secret) {
   for (let i=0;i<expected.length;i++) diff |= expected.charCodeAt(i) ^ signature.charCodeAt(i);
   return diff === 0;
 }
-function safeFileName(name) {
+async function verifyTurnstile(token, secret, ip) {
+  if (!token || !secret) return false;
+  const body = new URLSearchParams({secret, response:token});
+  if (ip) body.set("remoteip",ip);
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{method:"POST",body});
+  if (!response.ok) return false;
+  const result = await response.json();
+  return result.success === true;
+}
+\nfunction safeFileName(name) {
   const ext = (name.split(".").pop() || "pdf").toLowerCase();
   return ["pdf","doc","docx"].includes(ext) ? ext : null;
 }
@@ -69,7 +78,7 @@ export default {
 
     try {
       const form = await request.formData();
-      if (clean(form.get("website"),200)) return json({ok:true},200,origin);
+      if (clean(form.get("website"),200)) return json({ok:true},200,origin);\n      const turnstileToken = clean(form.get("cf-turnstile-response"),2048);\n      if (!await verifyTurnstile(turnstileToken,env.TURNSTILE_SECRET,request.headers.get("CF-Connecting-IP"))) return json({error:"Please complete the security check and try again."},400,origin);
       const kind = clean(form.get("kind"),30);
       const labels = kind === "candidate" ? {
         first_name:"First name",last_name:"Last name",email:"Email",phone:"Phone",profession:"Profession",specialty:"Specialty",
