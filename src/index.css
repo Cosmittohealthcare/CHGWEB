@@ -287,3 +287,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Form submission and honeypot protection */
 .form-trap { position: absolute !important; left: -10000px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
 .form-card button[type="submit"]:disabled { opacity: .65; cursor: wait; }
+
+.turnstile-field { display: flex; justify-content: flex-start; margin: 8px 0 18px; min-height: 65px; }
+.turnstile-field iframe { max-width: 100%; }
