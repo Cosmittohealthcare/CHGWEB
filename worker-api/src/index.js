@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = /^https:\/\/(?:[a-z0-9-]+\.)?cosmitto-healthcare-preview\.pages\.dev$/i;
+const ALLOWED_ORIGIN = /^https:\/\/(?:(?:[a-z0-9-]+\.)?cosmitto-healthcare-preview\.pages\.dev|(?:www\.)?cosmittohealthcare\.com)$/i;
 const RECIPIENT = "info@cosmittohealthcare.com";
 const SENDER = "website@notify.cosmittohealthcare.com";
 
