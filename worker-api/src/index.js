@@ -67,8 +67,7 @@ export default {
       const filename = object.customMetadata?.originalName || "candidate-resume";
       return new Response(object.body,{headers:{
         "Content-Type":object.httpMetadata?.contentType || "application/octet-stream",
-        "Content-Disposition":'attachment; filename="'+filename.replace(/["\\\r
-]/g,"_")+'"',
+        "Content-Disposition": 'attachment; filename="' + filename.replaceAll('"', '_').replaceAll("\\", "_").replaceAll("\r", "_").replaceAll("\n", "_") + '"',
         "Cache-Control":"private, no-store"
       }});
     }
