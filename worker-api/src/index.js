@@ -1,8 +1,6 @@
 const ALLOWED_ORIGIN = /^https:\/\/(?:[a-z0-9-]+\.)?cosmitto-healthcare-preview\.pages\.dev$/i;
 const RECIPIENT = "info@cosmittohealthcare.com";
 const SENDER = "website@notify.cosmittohealthcare.com";
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_FILES = new Set(["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document"]);
 
 function cors(origin) {
   const allowed = origin && ALLOWED_ORIGIN.test(origin);
@@ -49,29 +47,8 @@ export default {
       return json({ok:true,service:"cosmitto-preview-api"},200,origin);
     }
 
-    if (request.method === "GET" && url.pathname.startsWith("/cv/")) {
-      const key = decodeURIComponent(url.pathname.slice(4));
-      const expires = url.searchParams.get("expires") || "";
-      const token = url.searchParams.get("token") || "";
-      if (!key || !/^\d+$/.test(expires) || Number(expires) < Date.now() || Number(expires) > Date.now()+8*24*60*60*1000 || !env.CV_LINK_SECRET || !await verify(key+"."+expires,token,env.CV_LINK_SECRET)) {
-        return new Response("This CV link is invalid or has expired.",{status:403});
-      }
-      if (!env.CANDIDATE_FILES) return new Response("CV storage is not configured.",{status:503});
-      const object = await env.CANDIDATE_FILES.get(key);
-      if (!object) return new Response("CV not found.",{status:404});
-      const filename = object.customMetadata?.originalName || "candidate-resume";
-      return new Response(object.body,{headers:{
-        "Content-Type":object.httpMetadata?.contentType || "application/octet-stream",
-        "Content-Disposition": 'attachment; filename="' + filename.replaceAll('"', '_').replaceAll("\\", "_").replaceAll("\r", "_").replaceAll("\n", "_") + '"',
-        "Cache-Control":"private, no-store"
-      }});
-    }
-
     if (request.method !== "POST" || url.pathname !== "/submit") return json({error:"Not found"},404,origin);
     if (!ALLOWED_ORIGIN.test(origin)) return json({error:"Origin not allowed"},403,origin);
-    const length = Number(request.headers.get("Content-Length") || 0);
-    if (length > MAX_FILE_BYTES + 100000) return json({error:"Submission is too large. Maximum resume size is 10 MB."},413,origin);
-
     try {
       const form = await request.formData();
       if (clean(form.get("website"),200)) return json({ok:true},200,origin);
