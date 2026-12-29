@@ -7,8 +7,18 @@
   "send_email": [
     {
       "name": "EMAIL",
-      "allowed_sender_addresses": ["website@notify.cosmittohealthcare.com"],
-      "allowed_destination_addresses": ["info@cosmittohealthcare.com"]
+      "allowed_sender_addresses": [
+        "website@notify.cosmittohealthcare.com"
+      ],
+      "allowed_destination_addresses": [
+        "info@cosmittohealthcare.com"
+      ]
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CANDIDATE_FILES",
+      "bucket_name": "cosmitto-candidate-documents"
     }
   ]
 }
