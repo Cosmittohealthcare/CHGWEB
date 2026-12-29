@@ -25,3 +25,5 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
+      - name: Validate form API syntax
+        run: node --check worker-api/src/index.js
