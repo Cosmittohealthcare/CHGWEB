@@ -49,7 +49,7 @@ function Button({ children, onClick, variant = 'primary', type = 'button' }: { c
 
 function Header() {
   const [open, setOpen] = useState(false);
-  const nav: Route[] = ['home', 'about', 'nursing', 'allied-health', 'employers', 'candidates', 'contact'];
+  const nav: Route[] = ['home', 'about', 'nursing', 'allied-health', 'staffing', 'employers', 'candidates', 'contact'];
   return <header className="site-header">
     <div className="header-inner">
       <Logo />
@@ -67,7 +67,7 @@ function Eyebrow({ children }: { children: ReactNode }) { return <div className=
 function SectionHeading({ eyebrow, title, copy, align = 'left' }: { eyebrow: string; title: string; copy?: string; align?: 'left' | 'center' }) { return <div className={`section-heading align-${align}`}><Eyebrow>{eyebrow}</Eyebrow><h2>{title}</h2>{copy && <p>{copy}</p>}</div>; }
 
 function Footer() {
-  return <footer className="footer"><div className="container footer-top"><div className="footer-brand"><Logo light /><p>Specialized clinical staffing solutions for healthcare organizations across the United States.</p><a className="footer-phone" href={`tel:${phone}`}><Phone size={16} /> {phone}</a><a className="footer-email" href={`mailto:${email}`}>{email}</a><p className="footer-hq">Headquarters: San Antonio, TX</p></div><div><h4>Navigate</h4><div className="footer-links">{(['home', 'about', 'nursing', 'allied-health', 'employers', 'candidates', 'contact'] as Route[]).map((item) => <button key={item} onClick={() => go(item)}>{routeLabels[item]}</button>)}</div></div><div className="footer-action"><h4>Have a staffing need?</h4><p>Tell us what coverage looks like for your organization.</p><Button variant="outline" onClick={() => go('employers')}>Request Staffing</Button></div></div><div className="container footer-bottom"><span>© 2027 Cosmitto Healthcare</span><div><button onClick={() => go("privacy")}>Privacy</button><button onClick={() => go("terms")}>Terms</button><a href="https://www.linkedin.com/company/cosmitto-healthcare-group/" target="_blank" rel="noreferrer">LinkedIn</a></div></div></footer>;
+  return <footer className="footer"><div className="container footer-top"><div className="footer-brand"><Logo light /><p>Specialized clinical staffing solutions for healthcare organizations across the United States.</p><a className="footer-phone" href={`tel:${phone}`}><Phone size={16} /> {phone}</a><a className="footer-email" href={`mailto:${email}`}>{email}</a><p className="footer-hq">Headquarters: San Antonio, TX</p></div><div><h4>Navigate</h4><div className="footer-links">{(['home', 'about', 'nursing', 'allied-health', 'staffing', 'employers', 'candidates', 'contact', 'privacy', 'terms'] as Route[]).map((item) => <button key={item} onClick={() => go(item)}>{routeLabels[item]}</button>)}</div></div><div className="footer-action"><h4>Have a staffing need?</h4><p>Tell us what coverage looks like for your organization.</p><Button variant="outline" onClick={() => go('employers')}>Request Staffing</Button></div></div><div className="container footer-bottom"><span>© 2027 Cosmitto Healthcare</span><div><button onClick={() => go("privacy")}>Privacy</button><button onClick={() => go("terms")}>Terms</button><a href="https://www.linkedin.com/company/cosmitto-healthcare-group/" target="_blank" rel="noreferrer">LinkedIn</a></div></div></footer>;
 }
 
 function PageShell({ children }: { children: ReactNode }) { return <><Header /><main>{children}</main><Footer /></>; }
