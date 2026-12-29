@@ -123,7 +123,7 @@ function TurnstileField() {
       const container = document.getElementById(`turnstile-${id}`);
       if (cancelled || !container || !window.turnstile) return;
       widgetId = window.turnstile.render(container, {
-        sitekey: '0x4AAAAAAHIIay4YuwZhmJh4',
+        sitekey: '0x4AAAAAAHIIj0ATfFdQA84q',
         callback: setToken,
         'error-callback': () => setToken(''),
         'expired-callback': () => setToken(''),
